@@ -9,7 +9,13 @@ void fb_write_cell(
 
 void fb_clear(void);
 
+void fb_write_char(char c);
+
 void fb_write_string(char *str);
+
+void fb_newline(void);
+
+void fb_backspace(void);
 
 void fb_move(
     unsigned short x,
