@@ -36,8 +36,8 @@ void interrupts_install_idt(void)
     idt.address = (unsigned int)&idt_descriptors;
 
     idt.size =
-        sizeof(struct IDTDescriptor)
-        * INTERRUPTS_DESCRIPTOR_COUNT;
+ (sizeof(struct IDTDescriptor)
+ * INTERRUPTS_DESCRIPTOR_COUNT) - 1;
 
     load_idt((unsigned int)&idt);
 
