@@ -1,19 +1,21 @@
-OBJECTS = \
-source/loader.o \
-source/kmain.o \
-drivers/framebuffer.o
+OBJECTS = source/loader.o \
+          source/kmain.o \
+          source/io.o \
+          drivers/frame_buffer.o \
+          drivers/hardware_interrupt_enabler.o \
+          drivers/interrupt_asm.o \
+          drivers/interrupt_handlers.o \
+          drivers/interrupts.o \
+          drivers/keyboard.o \
+          drivers/pic.o
 
 CC = gcc
-
-CFLAGS = -I. -m32 -nostdlib -nostdinc -fno-builtin -fno-stack-protector \
--nostartfiles -nodefaultlibs -Wall -Wextra -c
-
-LDFLAGS = -T ./source/link.ld -melf_i386
-
+CFLAGS = -I. -m32 -nostdlib -nostdinc -fno-builtin -fno-stack-protector -nostartfiles -nodefaultlibs -Wall -Wextra -Werror -c
+LDFLAGS = -T source/link.ld -melf_i386
 AS = nasm
 ASFLAGS = -f elf
 
-all: os.iso
+all: kernel.elf
 
 kernel.elf: $(OBJECTS)
 	ld $(LDFLAGS) $(OBJECTS) -o kernel.elf
@@ -32,16 +34,24 @@ os.iso: kernel.elf
 		iso
 
 run: os.iso
-	qemu-system-i386 -display curses -monitor telnet::45465,server,nowait -serial mon:stdio -boot d -cdrom os.iso -m 32 -d cpu -D logQ.txt
+	qemu-system-i386  \
+		-monitor telnet::45465,server,nowait \
+		-boot d \
+		-cdrom os.iso \
+		-m 32 \
+		-nographic \
+		-no-reboot \
+		-no-shutdown \
+		-D logQ.txt
 
 %.o: %.c
 	$(CC) $(CFLAGS) $< -o $@
 
-%.o: %.s
+source/%.o: source/%.asm
 	$(AS) $(ASFLAGS) $< -o $@
 
-%.o: %.asm
+drivers/%.o: drivers/%.s
 	$(AS) $(ASFLAGS) $< -o $@
 
 clean:
-	rm -f source/*.o drivers/*.o kernel.elf os.iso logQ.txt iso/boot/kernel.elf
+	rm -rf *.o source/*.o drivers/*.o kernel.elf os.iso logQ.txt
