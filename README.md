@@ -57,26 +57,25 @@ This task introduced hardware interrupt handling and asynchronous keyboard input
 
 
 
-### Task 2 - Input Buffer API
-To support reliable terminal input and handle fast user typing efficiently without dropping characters, a circular input buffer was implemented:
-* Maintained circular buffer pointers (`head` and `tail`) inside `drivers/keyboard.c` to safely queue incoming scan codes.
-* Implemented `getc()` to retrieve single characters from the circular queue.
-* Implemented `readline()` to read complete user input strings, featuring support for backspace (`\b`) editing and newline (`\n`) submission.
+Task 2 - Keyboard Input Processing
 
-<img width="480" height="504" alt="Screenshot 2026-12-03 235232" src="https://github.com/user-attachments/assets/ed74ddd9-9c5d-45b5-a429-e5b90e700d9b" />
+Keyboard interrupt handling was extended to process user key presses. Raw scan codes are read from I/O port 0x60 and converted into ASCII characters using a scan-code lookup table. Special keys such as backspace and enter are handled appropriately, while regular characters are displayed to the screen through the framebuffer driver.
+
+This implementation demonstrates successful communication between the keyboard driver, programmable interrupt controller (PIC), interrupt descriptor table (IDT), and framebuffer output system.
 
 
-### Task 3 - Terminal Implementation (Unix-Style Shell)
-A basic command-line interface was implemented in `kmain.c` to parse user input strings and execute shell commands interactively:
-* **Prompt:** Displays an interactive `myos>` command line prompt.
-* **Commands Implemented:**
-  * `help`: Displays the comprehensive list of available shell commands.
-  * `version`: Displays current operating system version details.
-  * `clear`: Clears the framebuffer screen buffer.
-  * `echo [text]`: Echoes text back to the console window.
-  * `shutdown`: Safely halts CPU execution.
+<img width="960" height="504" alt="Screenshot 2026-12-03 135140" src="https://github.com/user-attachments/assets/8f9cad05-d1a7-4f5b-8897-8c411a47c469" />
 
-<img width="960" height="504" alt="Screenshot 2026-12-03 141748" src="https://github.com/user-attachments/assets/b7658e86-bb1a-44bd-a9f9-60064bf71caf" />
+
+
+Task 3 - Interrupt-Driven User Interaction
+
+The operating system was extended to support interactive keyboard input through hardware interrupts. User key presses generate IRQ1 keyboard interrupts which are processed through the IDT and PIC infrastructure.
+
+The keyboard driver converts scan codes into ASCII characters and displays them through the framebuffer driver. Additional functionality was added to support newline handling, cursor movement, and basic backspace editing.
+
+<img width="960" height="504" alt="Screenshot 2026-12-04 004504" src="https://github.com/user-attachments/assets/50152a0e-7491-4d39-82f1-5953616a7072" />
+
 
 
 ### Task 4 - Project Structure & Build Verification
@@ -88,4 +87,5 @@ All header files, drivers, and kernel source modules (`types.h`, `pic.c`, `keybo
 ---
 
 ## Reflection (Part 2)
-Part 2 successfully introduced asynchronous hardware event handling through the PIC and IDT, transforming our static bootable kernel into an interactive operating system environment. By pairing hardware interrupt management with circular input buffering and a fully functional command-line shell, we established robust foundations for modern device driver design and user process interaction.
+Part 2 successfully introduced asynchronous hardware event handling through the PIC and IDT, transforming our static bootable kernel into an interactive operating system environment. By integrating hardware interrupt management, keyboard input processing, scan-code translation and framebuffer output, we developed a stronger understanding of low-level device communication and operating system development.
+
