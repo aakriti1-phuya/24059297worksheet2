@@ -89,3 +89,87 @@ All header files, drivers, and kernel source modules (`types.h`, `pic.c`, `keybo
 ## Reflection (Part 2)
 Part 2 successfully introduced asynchronous hardware event handling through the PIC and IDT, transforming our static bootable kernel into an interactive operating system environment. By integrating hardware interrupt management, keyboard input processing, scan-code translation and framebuffer output, we developed a stronger understanding of low-level device communication and operating system development.
 
+Part 3 - Interactive Operating System Shell
+Overview
+After implementing the bootloader, framebuffer driver, keyboard input and hardware interrupts, I extended my operating system with an interactive command-line interface.
+
+The operating system displays the prompt:
+
+myos>
+Users can enter commands using the keyboard and receive output through the framebuffer display.
+<img width="960" height="504" alt="Screenshot 2026-12-17 012243" src="https://github.com/user-attachments/assets/923413ee-f157-49ed-b623-e481b9d354b5" />
+
+Task 1 - Help Command
+Command:
+
+help
+The help command displays the available operating system commands.
+
+Supported commands:
+
+help
+echo
+clear
+version
+shutdown
+Screenshot - Help Command
+<img width="960" height="504" alt="Screenshot 2026-12-17 012406" src="https://github.com/user-attachments/assets/0f1d6066-7cf2-4ad7-a019-b3a0ec5ea590" />
+
+Task 2 - Echo Command
+Command:
+
+echo Hello Aakriti
+The echo command displays the text entered by the user.
+
+This demonstrates keyboard input processing and framebuffer output.
+
+Screenshot - Echo Command
+<img width="960" height="504" alt="Screenshot 2026-12-17 012529" src="https://github.com/user-attachments/assets/bc5b90bc-cb33-49f3-aacc-6f82af0854ba" />
+
+Task 3 - Clear Command
+Command:
+
+clear
+The clear command clears the terminal display.
+
+Screenshot - Clear Command
+<img width="960" height="504" alt="Screenshot 2026-12-17 024959" src="https://github.com/user-attachments/assets/b149e414-d27e-4f25-85bf-2d4d3a33012c" />
+
+Task 4 - Version Command
+Command:
+
+version
+The version command displays information about the operating system.
+
+Screenshot - Version Command
+<img width="960" height="504" alt="Screenshot 2026-12-17 025011" src="https://github.com/user-attachments/assets/0b9a1caf-1843-4bd9-8e19-0b8c356fac10" />
+
+Task 5 - Shutdown Command
+Command:
+
+shutdown
+The shutdown command ends the operating system session according to the implemented shutdown behaviour.
+
+Screenshot - Shutdown Command
+<img width="960" height="504" alt="Screenshot 2026-12-17 012700" src="https://github.com/user-attachments/assets/d0070dec-9d43-49ea-a613-6efe5dd82a43" />
+
+Building and Running the Operating System
+The operating system was tested using QEMU.
+
+The command used to launch the operating system was:
+
+qemu-system-i386 -display curses -boot d -cdrom os.iso -m 32
+This launches a 32-bit virtual machine using the bootable operating system ISO with 32 MB of memory.
+
+Testing
+The following commands were demonstrated successfully:
+
+help - Display available commands.
+echo - Display user-entered text.
+clear - Clear the screen.
+version - Display operating system information.
+shutdown - End the operating system session.
+Reflection
+Implementing the interactive shell allowed me to combine the bootloader, kernel, framebuffer driver, keyboard input and interrupt handling into a working operating system.
+
+This improved my understanding of how an operating system processes user commands and communicates with hardware.
