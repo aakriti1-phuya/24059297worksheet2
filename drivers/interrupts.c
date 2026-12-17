@@ -1,15 +1,12 @@
 #include "interrupts.h"
 #include "pic.h"
-#include "../io.h"
+#include "io.h"
 #include "frame_buffer.h"
-#include "keyboard.h"
+#include "drivers/keyboard.h"
 
 #define INTERRUPTS_DESCRIPTOR_COUNT 256
 #define INTERRUPTS_KEYBOARD 33
-#define INPUT_BUFFER_SIZE 256
 
-u8int input_buffer[INPUT_BUFFER_SIZE];
-u8int buffer_index = 0;
 struct IDTDescriptor idt_descriptors[INTERRUPTS_DESCRIPTOR_COUNT];
 struct IDT idt;
 
@@ -29,7 +26,8 @@ void interrupts_install_idt()
     idt.size = sizeof(struct IDTDescriptor) * INTERRUPTS_DESCRIPTOR_COUNT - 1;
     load_idt((s32int) &idt);
     pic_remap(PIC_1_OFFSET, PIC_2_OFFSET);
-    outb(PIC_1_DATA, inb(PIC_1_DATA) & ~(1 << 1));
+    outb(PIC_1_DATA, 0xFD);
+ outb(PIC_2_DATA, 0xFF);
 }
 
 void interrupt_handler(__attribute__((unused)) struct cpu_state cpu, u32int interrupt, __attribute__((unused)) struct stack_state stack) {
@@ -41,16 +39,11 @@ void interrupt_handler(__attribute__((unused)) struct cpu_state cpu, u32int inte
                 input = keyboard_read_scan_code();
                 if (!(input & 0x80)) {
                     ascii = keyboard_scan_code_to_ascii(input);
-                    if (ascii == 0x08) {
-                        fb_backspace();
-                    } else if (ascii == 0x0A) {
-                        fb_newline();
-                    } else if (ascii != 0) {
-                        fb_write_char(ascii);
+                    if (ascii != 0) {
+                        keyboard_buffer_push(ascii);
                     }
                 }
             }
-            buffer_index = (buffer_index + 1) % INPUT_BUFFER_SIZE;
             pic_acknowledge(interrupt);
             break;
         default:

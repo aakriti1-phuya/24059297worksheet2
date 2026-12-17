@@ -1,20 +1,68 @@
-#include "keyboard.h"
+#include "drivers/keyboard.h"
 #include "io.h"
 #include "frame_buffer.h"
 
 #define KEYBOARD_DATA_PORT 0x60
+#define KEYBOARD_BUFFER_SIZE 256
 
-u8int keyboard_read_scan_code (void)
+static char keyboard_buffer[KEYBOARD_BUFFER_SIZE];
+static unsigned int head = 0;
+static unsigned int tail = 0;
+
+u8int keyboard_read_scan_code(void)
 {
-    return inb (KEYBOARD_DATA_PORT);
+    return inb(KEYBOARD_DATA_PORT);
 }
 
-u8int keyboard_scan_code_to_ascii (u8int scan_code)
+void keyboard_buffer_push(char c)
+{
+    unsigned int next = (head + 1) % KEYBOARD_BUFFER_SIZE;
+    if (next != tail) {
+        keyboard_buffer[head] = c;
+        head = next;
+    }
+}
+
+char getc(void)
+{
+    if (head == tail) {
+        return 0;
+    }
+    char c = keyboard_buffer[tail];
+    tail = (tail + 1) % KEYBOARD_BUFFER_SIZE;
+    return c;
+}
+
+void readline(char *buf, int max_len)
+{
+    int i = 0;
+    while (i < max_len - 1) {
+        char c = getc();
+        if (c != 0) {
+            if (c == '\n' || c == '\r') {
+                buf[i] = '\0';
+                fb_newline();
+                return;
+            } else if (c == '\b') {
+                if (i > 0) {
+                    i--;
+                    fb_backspace();
+                }
+            } else {
+                buf[i] = c;
+                fb_write_char(c);
+                i++;
+            }
+        }
+    }
+    buf[i] = '\0';
+}
+
+u8int keyboard_scan_code_to_ascii(u8int scan_code)
 {
     if (scan_code & 0x80) {
         return 0;
     }
-
     switch(scan_code) {
         case 0x02: return '1';
         case 0x03: return '2';
@@ -66,20 +114,6 @@ u8int keyboard_scan_code_to_ascii (u8int scan_code)
         case 0x34: return '.';
         case 0x35: return '/';
         case 0x39: return ' ';
-        case 0x37: return '*';
-        case 0x47: return '7';
-        case 0x48: return '8';
-        case 0x49: return '9';
-        case 0x4A: return '-';
-        case 0x4B: return '4';
-        case 0x4C: return '5';
-        case 0x4D: return '6';
-        case 0x4E: return '+';
-        case 0x4F: return '1';
-        case 0x50: return '2';
-        case 0x51: return '3';
-        case 0x52: return '0';
-        case 0x53: return '.';
         default: return 0;
     }
 }
