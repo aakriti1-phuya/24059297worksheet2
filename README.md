@@ -1,20 +1,91 @@
-# UFCFWK-15-2 Operating Systems - Worksheet 2 Part 1
-Student Name: Aakriti Phuyal  
-Student Number: 24059297  
+# UFCFWK-15-2 Operating Systems - Worksheet 2 (Part 1)
 
-## Task 1: Bootloader & Kernel Setup
-We booted our custom operating system from scratch using GRUB Legacy, a multiboot-compliant assembly loader, and a custom linker script (`link.ld`) that loads the kernel at memory address `0x00100000` (1 MB). Verification was performed by checking QEMU CPU logs (`logQ.txt`) for the `0xCAFEBABE` signature in the `eax` register.
+* **Student Name:** Aakriti Phuyal
+* **Student Number:** 24059297
+* **Module:** UFCFWK-15-2 Operating Systems
 
-## Task 2: Calling C from Assembly
-Since no standard library or C stack exists when booting from scratch, we configured a 4KB kernel stack in `loader.asm` and transferred execution control into our C kernel entry point (`kmain`). We also implemented test functions including `sum_of_three`, `multiply_two`, and `absolute_value`.
+---
 
-## Task 3: Framebuffer Driver & I/O
-Implemented a 2D framebuffer driver interacting via memory-mapped I/O at address `0x000B8000`. The driver supports clearing the screen, writing characters/strings, handling newlines, and moving the cursor.
+## Part 1 - Bootloader, C Integration & Framebuffer
 
-![Framebuffer Output](screenshots/framebuffer-output.png)
-![
-    
-](<Screenshot 2026-12-05 013313.png>)
+### Task 1: Bootloader & Kernel Setup
+We booted our custom operating system from scratch using GRUB Legacy, a multiboot-compliant assembly loader (`loader.asm`), and a custom linker script (`link.ld`) that loads the kernel at physical memory address `0x00100000` (1 MB). Verification was performed by inspecting the GRUB bootloader execution menu and checking QEMU CPU logs (`logQ.txt`) to confirm the expected `0xCAFEBABE` signature in the `eax` register.
 
-## Task 4: Submission & Documentation
-All source code, drivers, configuration files, and build scripts (`Makefile`) have been organized and committed to the GitHub repository.
+<img width="480" height="504" alt="Screenshot 2026-12-02 001301" src="https://github.com/user-attachments/assets/62d9d347-4281-4095-a5ab-904c53ea6978" />
+
+<img width="960" height="504" alt="Screenshot 2026-12-02 141523" src="https://github.com/user-attachments/assets/c5b0f113-db1d-415f-a9e7-e168e0894d60" />
+
+
+### Task 2: Calling C from Assembly
+Since no standard library, runtime environment, or C stack exists when booting a bare-metal kernel from scratch, we configured a dedicated 4KB kernel stack in assembly (`loader.asm`) and transferred execution control safely into our C kernel entry point (`kmain`). We also implemented initial test functions to verify argument passing and return values, such as `sum_of_three`, `multiply_values`, and `absolute_difference`.
+<img width="960" height="504" alt="Screenshot 2026-12-05 012926" src="https://github.com/user-attachments/assets/e0c1da4b-601d-411f-ab25-16938dfa4d9f" />
+
+
+
+### Task 3: Framebuffer Driver & I/O
+Implemented a 2D text-mode framebuffer driver interacting via memory-mapped I/O at address `0x000B8000`. The driver provides core terminal display features, including clearing the screen buffer (`fb_clear`), writing individual characters and strings (`fb_write_string`), handling carriage returns and newlines (`fb_newline`), automated text scrolling, and hardware cursor positioning (`fb_move_cursor`).
+
+<img width="960" height="504" alt="Screenshot 2026-12-02 123411" src="https://github.com/user-attachments/assets/57ff4e57-f56a-403c-b3ff-ce68f5baeb21" />
+
+<img width="960" height="504" alt="Screenshot 2026-12-03 125637" src="https://github.com/user-attachments/assets/eeff47a7-5d92-4441-88ab-d3e6303e2f39" />
+
+
+---
+
+## Reflection (Part 1)
+Part 1 successfully established the foundational core of our custom operating system. By writing a custom assembly boot loader, linking the kernel binary using a precise linker script, initializing a valid C stack, and developing a memory-mapped framebuffer driver, we bridged low-level hardware bootstrapping with high-level modular C programming.
+
+
+
+
+# UFCFWK-15-2 Operating Systems - Worksheet 2 (Part 2)
+
+* **Student Name:** Aakriti Phuyal
+* **Student Number:** 24059297
+* **Module:** UFCFWK-15-2 Operating Systems
+
+---
+
+## Part 2 - Inputs & Interrupts
+
+### Task 1 - Keyboard Input and Interrupts
+This task introduced hardware interrupt handling and asynchronous keyboard input processing:
+* **I/O Ports:** Read raw hardware input data bytes using low-level `inb()` port communication from I/O port `0x60`.
+* **Scan Codes:** Implemented `keyboard_read_scan_code()` and keyboard scan-code-to-ASCII translation tables handling both key press and release events.
+* **Programmable Interrupt Controller (PIC) & IDT:** Configured the PIC with `pic_remap()` and `pic_acknowledge()`, and registered the Interrupt Descriptor Table (IDT) with `interrupt_handler_33` to handle IRQ1 hardware keyboard interrupts.
+<img width="960" height="504" alt="Screenshot 2026-12-03 135140" src="https://github.com/user-attachments/assets/00ff947f-bbcb-43bb-a363-ff4916113c57" />
+
+
+
+Task 2 - Keyboard Input Processing
+
+Keyboard interrupt handling was extended to process user key presses. Raw scan codes are read from I/O port 0x60 and converted into ASCII characters using a scan-code lookup table. Special keys such as backspace and enter are handled appropriately, while regular characters are displayed to the screen through the framebuffer driver.
+
+This implementation demonstrates successful communication between the keyboard driver, programmable interrupt controller (PIC), interrupt descriptor table (IDT), and framebuffer output system.
+
+
+<img width="960" height="504" alt="Screenshot 2026-12-03 135140" src="https://github.com/user-attachments/assets/8f9cad05-d1a7-4f5b-8897-8c411a47c469" />
+
+
+
+Task 3 - Interrupt-Driven User Interaction
+
+The operating system was extended to support interactive keyboard input through hardware interrupts. User key presses generate IRQ1 keyboard interrupts which are processed through the IDT and PIC infrastructure.
+
+The keyboard driver converts scan codes into ASCII characters and displays them through the framebuffer driver. Additional functionality was added to support newline handling, cursor movement, and basic backspace editing.
+
+<img width="960" height="504" alt="Screenshot 2026-12-04 004504" src="https://github.com/user-attachments/assets/50152a0e-7491-4d39-82f1-5953616a7072" />
+
+
+
+### Task 4 - Project Structure & Build Verification
+All header files, drivers, and kernel source modules (`types.h`, `pic.c`, `keyboard.c`, etc.) were organized cleanly and built using the `Makefile` build system, with all progress tracked and verified via Git version control.
+
+<img width="480" height="504" alt="Screenshot 2026-12-05 021423" src="https://github.com/user-attachments/assets/8f8ff66c-5064-4b52-bb35-57fb8873820d" />
+
+
+---
+
+## Reflection (Part 2)
+Part 2 successfully introduced asynchronous hardware event handling through the PIC and IDT, transforming our static bootable kernel into an interactive operating system environment. By integrating hardware interrupt management, keyboard input processing, scan-code translation and framebuffer output, we developed a stronger understanding of low-level device communication and operating system development.
+
